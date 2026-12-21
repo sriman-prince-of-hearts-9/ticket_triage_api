@@ -1,59 +1,33 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
 *.egg-info/
-.eggs/
-build/
-dist/
-wheels/
-*.egg
 
 # Virtual environments
 .venv/
 venv/
-env/
-ENV/
 
-# Environment and secrets (keep .env.example tracked)
+# Environment variables
 .env
 .env.*
 !.env.example
-.envrc
 
-# Testing and coverage
+# Testing
 .pytest_cache/
 .coverage
-.coverage.*
 htmlcov/
-coverage.xml
-.tox/
-.hypothesis/
 
-# Linting and type checking
-.ruff_cache/
-.mypy_cache/
+# IDE
+.vscode/
+.idea/
 
 # Logs
 *.log
-logs/
 
-# Local databases and Docker data
-*.sqlite3
+# Database
 *.db
-db.sqlite3
-postgres_data/
-pgdata/
+*.sqlite3
 
-# Docs build output
-docs/_build/
-
-# Editors and OS
-.vscode/
-.idea/
+# OS
 .DS_Store
 Thumbs.db
-tempCodeRunnerFile.py
-
-# Jupyter (if you experiment in notebooks)
-.ipynb_checkpoints/
