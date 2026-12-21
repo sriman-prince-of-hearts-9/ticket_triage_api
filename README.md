@@ -193,4 +193,4 @@ More detail in [`docs/what-broke.md`](docs/what-broke.md).
 
 ## Author
 
-`<Your name>` | `<LinkedIn>` | `<Email>`
+`<SrimanNarayan>` | `<LinkedIn>` | `<srimann798@gmail.com>`
