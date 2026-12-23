@@ -1,0 +1,93 @@
+from fastapi import FastAPI, status, HTTPException
+from pydantic import BaseModel, Field
+
+
+app = FastAPI(
+    title = "Support Ticket Triage API",
+    description = "API for managing support tickets",
+    version = "1.0.0"
+)
+
+#Temporary storage
+tickets = []
+
+next_ticket_id = 1
+
+
+#Request Schema(pydantic_model)/Defines structure of incoming data
+class TicketCreate(BaseModel):
+    title: str = Field(min_length = 3)
+    description: str
+    priority: str = "Medium"
+
+class TicketUpdate(BaseModel):
+    title: str = Field(min_length = 3)
+    description: str
+    priority: str
+    status: str
+
+#Home endpoint
+@app.get("/")
+def home():
+    return {"msg": "Support Ticket Triage API is running!"}
+
+
+#Health endpoint
+@app.get("/health")
+def health():
+    return {
+        "status": "healthy"
+    }
+
+#Get : Retrive all tickets
+# GET: Retrieve all tickets
+@app.get("/tickets")
+def get_tickets():
+    return {
+        "tickets": tickets
+    }
+
+@app.get("/tickets/{ticket_id}")
+def get_ticket(ticket_id: int):
+    for ticket in tickets:
+        if ticket["id"] == ticket_id:
+            return ticket
+
+    raise HTTPException(
+        status_code = 404,
+        detail = "Ticket not found"
+    )
+
+#POST : Create a ticket(request_body)
+@app.post("/tickets", status_code=status.HTTP_201_CREATED)
+def create_ticket(ticket: TicketCreate):
+
+    global next_ticket_id
+
+    new_ticket = {
+        "id": next_ticket_id,
+        "title": ticket.title,
+        "description": ticket.description,
+        "priority": ticket.priority,
+        "status": "Open"
+    }
+
+    tickets.append(new_ticket)#Saving the ticket
+    next_ticket_id +=1
+    return new_ticket
+
+@app.put("/tickets/{ticket_id}")
+def update_ticket(ticket_id: int, update_ticket: TicketUpdate):
+
+    for ticket in tickets:
+        if ticket["id"] == ticket_id:
+
+            ticket["title"]= update_ticket.title
+            ticket["description"]= update_ticket.description
+            ticket["priority"]= update_ticket.priority
+            ticket["status"]= update_ticket.status
+
+            return ticket
+    raise HTTPException(status_code=404,
+                        detail = "Ticket not found")
+
