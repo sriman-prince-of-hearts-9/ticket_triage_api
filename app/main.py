@@ -26,6 +26,14 @@ class TicketUpdate(BaseModel):
     priority: str
     status: str
 
+class TicketPatch(BaseModel):
+    title: str | None = Field(default=None, min_length=3)
+    description: str | None = None
+    priority: str | None = None
+    status: str | None =  None
+
+
+
 #Home endpoint
 @app.get("/")
 def home():
@@ -91,3 +99,33 @@ def update_ticket(ticket_id: int, update_ticket: TicketUpdate):
     raise HTTPException(status_code=404,
                         detail = "Ticket not found")
 
+@app.patch("/tickets/{ticket_id}")
+def patch_ticket(ticket_id: int, updates: TicketPatch):
+
+    for ticket in tickets:
+        if ticket["id"] == ticket_id:
+            update_data = updates.model_dump(exclude_unset= True)
+
+            ticket.update(update_data)
+
+            return ticket
+
+    raise HTTPException(
+        status_code=404,detail = "Ticket not found"
+    )
+
+@app.delete("/tickets/{ticket_id}", status_code=204)
+def delete_ticket(ticket_id: int):
+
+    for index, ticket in enumerate(tickets):
+
+        if ticket["id"] == ticket_id:
+
+            tickets.pop(index)
+
+            return
+
+    raise HTTPException(
+        status_code = 404,
+        detail = "Ticket not found"
+    )
