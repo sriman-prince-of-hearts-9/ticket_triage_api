@@ -1,0 +1,13 @@
+1. Important status codes for FastAPI
+
+Code	Meaning	When to use
+200	OK	GET, successful update
+201	Created	Successfully created a ticket
+204	No Content	Successfully deleted a ticket
+400	Bad Request	Invalid request
+401	Unauthorized	User is not authenticated
+403	Forbidden	User lacks permission
+404	Not Found	Ticket doesn't exist
+409	Conflict	Duplicate or conflicting data
+422	Validation Error	Pydantic validation failed
+500	Internal Server Error	Unexpected server-side error

@@ -1,4 +1,5 @@
 from fastapi import FastAPI, status, HTTPException
+from app.schemas.ticket import TicketResponse
 from pydantic import BaseModel, Field
 
 
@@ -55,7 +56,9 @@ def get_tickets():
         "tickets": tickets
     }
 
-@app.get("/tickets/{ticket_id}")
+@app.get("/tickets/{ticket_id}",
+         response_model = TicketResponse
+         )
 def get_ticket(ticket_id: int):
     for ticket in tickets:
         if ticket["id"] == ticket_id:
