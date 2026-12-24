@@ -51,9 +51,27 @@ def health():
 #Get : Retrive all tickets
 # GET: Retrieve all tickets
 @app.get("/tickets")
-def get_tickets():
+def get_tickets(
+    status: str | None = None,
+    priority: str | None = None,
+    skip: int = 0,
+    limit: int = 10
+):
+    filtered_tickets = tickets
+
+    if status: 
+        filtered_tickets = [
+            ticket for ticket in filtered_tickets
+            if ticket[status] == status
+        ]
+
+    if priority:
+        filtered_tickets = [
+            ticket for ticket in filtered_tickets
+            if ticket["priority"] == priority
+        ]
     return {
-        "tickets": tickets
+        "tickets": filtered_tickets[skip:skip + limit]
     }
 
 @app.get("/tickets/{ticket_id}",
