@@ -1,19 +1,16 @@
-from fastapi import FastAPI, status, HTTPException
+from fastapi import FastAPI, status, HTTPException, Depends
 from app.schemas.ticket import TicketResponse
 from pydantic import BaseModel, Field
+from app.api.dependencies import pagination_params
+from app.services.ticket_service import TicketService
 
+ticket_service = TicketService()
 
 app = FastAPI(
     title = "Support Ticket Triage API",
     description = "API for managing support tickets",
     version = "1.0.0"
 )
-
-#Temporary storage
-tickets = []
-
-next_ticket_id = 1
-
 
 #Request Schema(pydantic_model)/Defines structure of incoming data
 class TicketCreate(BaseModel):
@@ -49,20 +46,19 @@ def health():
     }
 
 #Get : Retrive all tickets
-# GET: Retrieve all tickets
+
 @app.get("/tickets")
 def get_tickets(
     status: str | None = None,
     priority: str | None = None,
-    skip: int = 0,
-    limit: int = 10
+    pagination: dict = Depends(pagination_params)
 ):
-    filtered_tickets = tickets
+    filtered_tickets = ticket_service.get_all_tickets()
 
     if status: 
         filtered_tickets = [
             ticket for ticket in filtered_tickets
-            if ticket[status] == status
+            if ticket["status"] == status
         ]
 
     if priority:
@@ -70,6 +66,10 @@ def get_tickets(
             ticket for ticket in filtered_tickets
             if ticket["priority"] == priority
         ]
+
+    skip = pagination["skip"]
+    limit = pagination["limit"]
+    
     return {
         "tickets": filtered_tickets[skip:skip + limit]
     }
@@ -78,75 +78,62 @@ def get_tickets(
          response_model = TicketResponse
          )
 def get_ticket(ticket_id: int):
-    for ticket in tickets:
-        if ticket["id"] == ticket_id:
-            return ticket
+    ticket = ticket_service.get_ticket_by_id(ticket_id)
 
-    raise HTTPException(
-        status_code = 404,
-        detail = "Ticket not found"
-    )
+    if ticket is None:
+
+        raise HTTPException(
+            status_code = 404,
+            detail = "Ticket not found"
+        )
+    return ticket
 
 #POST : Create a ticket(request_body)
 @app.post("/tickets", status_code=status.HTTP_201_CREATED)
 def create_ticket(ticket: TicketCreate):
 
-    global next_ticket_id
-
-    new_ticket = {
-        "id": next_ticket_id,
-        "title": ticket.title,
-        "description": ticket.description,
-        "priority": ticket.priority,
-        "status": "Open"
-    }
-
-    tickets.append(new_ticket)#Saving the ticket
-    next_ticket_id +=1
-    return new_ticket
+    return ticket_service.create_ticket(
+        title= ticket.title,
+        description = ticket.description,
+        priority = ticket.priority
+    )
 
 @app.put("/tickets/{ticket_id}")
 def update_ticket(ticket_id: int, update_ticket: TicketUpdate):
 
-    for ticket in tickets:
-        if ticket["id"] == ticket_id:
+    updated_data = update_ticket.model_dump()
 
-            ticket["title"]= update_ticket.title
-            ticket["description"]= update_ticket.description
-            ticket["priority"]= update_ticket.priority
-            ticket["status"]= update_ticket.status
+    ticket = ticket_service.update_ticket(ticket_id, updated_data)
 
-            return ticket
-    raise HTTPException(status_code=404,
-                        detail = "Ticket not found")
+    if ticket is None:
+        raise HTTPException(status_code=404,
+                            detail = "Ticket not found")
+    return ticket
 
 @app.patch("/tickets/{ticket_id}")
 def patch_ticket(ticket_id: int, updates: TicketPatch):
 
-    for ticket in tickets:
-        if ticket["id"] == ticket_id:
-            update_data = updates.model_dump(exclude_unset= True)
+    update_data = updates.model_dump(exclude_unset = True)
 
-            ticket.update(update_data)
+    ticket = ticket_service.patch_ticket(ticket_id, update_data)
 
-            return ticket
+    if ticket is None:
 
-    raise HTTPException(
-        status_code=404,detail = "Ticket not found"
-    )
+        raise HTTPException(
+            status_code=404,detail = "Ticket not found"
+        )
+    return ticket
 
-@app.delete("/tickets/{ticket_id}", status_code=204)
+@app.delete("/tickets/{ticket_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_ticket(ticket_id: int):
 
-    for index, ticket in enumerate(tickets):
+    deleted = ticket_service.delete_ticket(ticket_id)
 
-        if ticket["id"] == ticket_id:
+    if not deleted:
 
-            tickets.pop(index)
+        raise HTTPException(
+            status_code = 404,
+            detail = "Ticket not found"
+        )
 
-            return
-
-    raise HTTPException(
-        status_code = 404,
-        detail = "Ticket not found"
-    )
+    return None
