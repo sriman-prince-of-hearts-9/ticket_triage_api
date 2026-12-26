@@ -3,8 +3,11 @@ from app.schemas.ticket import TicketResponse
 from pydantic import BaseModel, Field
 from app.api.dependencies import pagination_params
 from app.services.ticket_service import TicketService
+from sqlalchemy.orm import Session
+from app.database.dependencies import get_db
 
-ticket_service = TicketService()
+def get_ticket_service(db: Session = Depends(get_db)):
+    return TicketService(db)
 
 app = FastAPI(
     title = "Support Ticket Triage API",
@@ -51,20 +54,21 @@ def health():
 def get_tickets(
     status: str | None = None,
     priority: str | None = None,
-    pagination: dict = Depends(pagination_params)
+    pagination: dict = Depends(pagination_params),
+     ticket_service: TicketService = Depends(get_ticket_service)
 ):
     filtered_tickets = ticket_service.get_all_tickets()
 
     if status: 
         filtered_tickets = [
             ticket for ticket in filtered_tickets
-            if ticket["status"] == status
+            if ticket.status == status
         ]
 
     if priority:
         filtered_tickets = [
             ticket for ticket in filtered_tickets
-            if ticket["priority"] == priority
+            if ticket.priority == priority
         ]
 
     skip = pagination["skip"]
@@ -77,7 +81,8 @@ def get_tickets(
 @app.get("/tickets/{ticket_id}",
          response_model = TicketResponse
          )
-def get_ticket(ticket_id: int):
+def get_ticket(ticket_id: int,
+               ticket_service: TicketService = Depends(get_ticket_service)):
     ticket = ticket_service.get_ticket_by_id(ticket_id)
 
     if ticket is None:
@@ -90,7 +95,8 @@ def get_ticket(ticket_id: int):
 
 #POST : Create a ticket(request_body)
 @app.post("/tickets", status_code=status.HTTP_201_CREATED)
-def create_ticket(ticket: TicketCreate):
+def create_ticket(ticket: TicketCreate,ticket_service: 
+                  TicketService = Depends(get_ticket_service)):
 
     return ticket_service.create_ticket(
         title= ticket.title,
@@ -99,7 +105,8 @@ def create_ticket(ticket: TicketCreate):
     )
 
 @app.put("/tickets/{ticket_id}")
-def update_ticket(ticket_id: int, update_ticket: TicketUpdate):
+def update_ticket(ticket_id: int, update_ticket: TicketUpdate,
+                  ticket_service: TicketService = Depends(get_ticket_service)):
 
     updated_data = update_ticket.model_dump()
 
@@ -111,7 +118,8 @@ def update_ticket(ticket_id: int, update_ticket: TicketUpdate):
     return ticket
 
 @app.patch("/tickets/{ticket_id}")
-def patch_ticket(ticket_id: int, updates: TicketPatch):
+def patch_ticket(ticket_id: int, updates: TicketPatch,
+                 ticket_service: TicketService = Depends(get_ticket_service)):
 
     update_data = updates.model_dump(exclude_unset = True)
 
@@ -125,7 +133,8 @@ def patch_ticket(ticket_id: int, updates: TicketPatch):
     return ticket
 
 @app.delete("/tickets/{ticket_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_ticket(ticket_id: int):
+def delete_ticket(ticket_id: int,
+                  ticket_service: TicketService = Depends(get_ticket_service)):
 
     deleted = ticket_service.delete_ticket(ticket_id)
 
