@@ -1,3 +1,4 @@
+#connection.py -> Database engine and session factory  
 import os
 from dotenv import load_dotenv
 

@@ -1,3 +1,4 @@
+#main.py -> Receives requests and validates input
 from fastapi import FastAPI, status, HTTPException, Depends
 from app.schemas.ticket import TicketResponse
 from pydantic import BaseModel, Field

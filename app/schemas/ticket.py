@@ -1,4 +1,4 @@
-
+#schemas/ticket.py---SQLAlchemy Model -> Request and Response Validation
 from typing import Literal
 from pydantic import BaseModel, Field
 

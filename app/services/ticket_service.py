@@ -1,3 +1,4 @@
+#Contains business logic and database operations
 from app.database.models import Ticket
 class TicketService:
     def __init__(self,db):

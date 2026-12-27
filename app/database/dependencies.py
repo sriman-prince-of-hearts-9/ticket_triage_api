@@ -1,3 +1,4 @@
+#dependencies.py -> Provides database session and TicketService(Database session Lifecycle)
 from app.database.connection import SessionLocal
 
 
