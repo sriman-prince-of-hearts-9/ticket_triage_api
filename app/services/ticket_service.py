@@ -19,8 +19,19 @@ class TicketService:
 
         return new_ticket
 
-    def get_all_tickets(self):
-        return self.db.query(Ticket).all()
+        
+    def get_all_tickets(self, status=None, priority=None, skip=0, limit=10):
+
+        query = self.db.query(Ticket)
+
+        if status:
+            query = query.filter(Ticket.status == status)
+
+        if priority:
+            query = query.filter(Ticket.priority == priority)
+
+        return query.offset(skip).limit(limit).all()
+
 
     def get_ticket_by_id(self, ticket_id):
         return self.db.query(Ticket).filter(
